@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, CircleAlert, Pencil, Plus, RefreshCw, RotateCw, Trash2 } from "lucide-react";
+import {
+  CalendarDays,
+  CircleAlert,
+  Pencil,
+  Plus,
+  RefreshCw,
+  RotateCw,
+  Trash2,
+  Unplug,
+} from "lucide-react";
 import { apiRequest } from "../utils/api.js";
 import { useEditLock } from "../hooks/useEditLock.js";
 import { useToast } from "../hooks/UseToast.jsx";
@@ -106,6 +115,7 @@ export default function SchedulePage() {
   const [calendarStatus, setCalendarStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [disconnectingCalendar, setDisconnectingCalendar] = useState(false);
   const [error, setError] = useState("");
 
   const activeBranchId = isAdmin ? form.branchId : managerBranchId;
@@ -195,6 +205,24 @@ export default function SchedulePage() {
       window.location.assign(url);
     } catch (requestError) {
       setError(requestError.message);
+    }
+  };
+
+  const disconnectGoogleCalendar = async () => {
+    if (!window.confirm(
+      "Disconnect your Google Calendar account? Existing events will remain in Google Calendar.",
+    )) return;
+
+    setDisconnectingCalendar(true);
+    setError("");
+    try {
+      const status = await apiRequest("/api/calendar/disconnect", { method: "POST" });
+      setCalendarStatus((current) => ({ ...current, ...status }));
+      toast.success("Google Calendar disconnected.");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDisconnectingCalendar(false);
     }
   };
 
@@ -386,6 +414,28 @@ export default function SchedulePage() {
               {calendarStatus.connected ? "Reconnect Google" : "Connect Google"}
             </button>
           )}
+        </section>
+      )}
+
+      {calendarStatus?.enabled
+        && calendarStatus.calendarConnected
+        && canManage && (
+        <section className={`${cardClass} flex flex-wrap items-center justify-between gap-4 p-5`}>
+          <div>
+            <h3 className="font-semibold">Google Calendar connected</h3>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              Disconnect to stop syncing your shifts with Google Calendar.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={disconnectGoogleCalendar}
+            disabled={disconnectingCalendar}
+            className={secondaryButtonClass}
+          >
+            <Unplug size={16} />
+            {disconnectingCalendar ? "Disconnecting..." : "Disconnect Calendar"}
+          </button>
         </section>
       )}
 

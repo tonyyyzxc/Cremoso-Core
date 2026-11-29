@@ -9,6 +9,7 @@ import {
 import {
   cancelShiftSchedule,
   createShiftSchedule,
+  disconnectCalendar,
   getCalendarConnectUrl,
   getCalendarStatus,
   handleCalendarCallback,
@@ -25,6 +26,12 @@ router.use(requireAuth);
 
 router.get("/status", getCalendarStatus);
 router.get("/connect", getCalendarConnectUrl);
+router.post(
+  "/disconnect",
+  externalActionIpRateLimit,
+  externalActionAccountRateLimit,
+  disconnectCalendar,
+);
 router.get("/staff", requireRole("branch", "admin"), listCalendarStaff);
 router.get("/shifts", requireRole("staff", "branch", "admin"), listShiftSchedules);
 router.post("/shifts", requireRole("branch", "admin"), createShiftSchedule);

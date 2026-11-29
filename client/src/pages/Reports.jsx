@@ -5,6 +5,7 @@ import {
   CircleAlert,
   FileDown,
   FileSpreadsheet,
+  Unplug,
   Plus,
   RefreshCw,
   Save,
@@ -538,6 +539,7 @@ export default function ReportsPage() {
   const [saving, setSaving] = useState(false);
   const [exportingSheet, setExportingSheet] = useState(false);
   const [connectingSheets, setConnectingSheets] = useState(false);
+  const [disconnectingSheets, setDisconnectingSheets] = useState(false);
   const [sheetsStatus, setSheetsStatus] = useState(null);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [pdfEnabled, setPdfEnabled] = useState(false);
@@ -1010,6 +1012,21 @@ export default function ReportsPage() {
     }
   };
 
+  const disconnectGoogleSheets = async () => {
+    if (!window.confirm("Disconnect your Google Sheets account?")) return;
+
+    setDisconnectingSheets(true);
+    try {
+      const status = await apiRequest("/api/sheets/disconnect", { method: "POST" });
+      setSheetsStatus((current) => ({ ...current, ...status }));
+      toast.success("Google Sheets disconnected.");
+    } catch (err) {
+      toast.error(err.message || "Unable to disconnect Google Sheets.");
+    } finally {
+      setDisconnectingSheets(false);
+    }
+  };
+
   const initialLoading = !reportLoaded || !catalogLoaded;
   return (
     <MotionConfig reducedMotion="user">
@@ -1056,22 +1073,35 @@ export default function ReportsPage() {
                 </button>
                 {sheetsStatus?.enabled &&
                   (sheetsStatus.connected ? (
-                    <button
-                      type="button"
-                      onClick={exportGoogleSheet}
-                      disabled={
-                        loading ||
-                        exportingSheet ||
-                        !exportSettingsLoaded ||
-                        !googleSheetsEnabled
-                      }
-                      className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-[#E9E2D6] px-3 py-2.5 text-center text-sm font-medium hover:bg-[#F5EFE4] disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
-                    >
-                      <FileSpreadsheet size={16} className="shrink-0" />{" "}
-                      {exportingSheet
-                        ? "Exporting..."
-                        : "Export to Google Sheets"}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={exportGoogleSheet}
+                        disabled={
+                          loading ||
+                          exportingSheet ||
+                          !exportSettingsLoaded ||
+                          !googleSheetsEnabled
+                        }
+                        className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-[#E9E2D6] px-3 py-2.5 text-center text-sm font-medium hover:bg-[#F5EFE4] disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      >
+                        <FileSpreadsheet size={16} className="shrink-0" />{" "}
+                        {exportingSheet
+                          ? "Exporting..."
+                          : "Export to Google Sheets"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={disconnectGoogleSheets}
+                        disabled={disconnectingSheets}
+                        className="inline-flex min-w-0 items-center justify-center gap-2 rounded-xl border border-[#E9E2D6] px-3 py-2.5 text-center text-sm font-medium hover:bg-[#F5EFE4] disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      >
+                        <Unplug size={16} className="shrink-0" />{" "}
+                        {disconnectingSheets
+                          ? "Disconnecting..."
+                          : "Disconnect Sheets"}
+                      </button>
+                    </>
                   ) : (
                     <button
                       type="button"

@@ -64,9 +64,13 @@ function Login() {
     };
     const observer = new ResizeObserver(updateScale);
     observer.observe(container);
+    window.addEventListener("resize", updateScale);
     updateScale();
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
   }, [isForgotPassword]);
 
   // Sets the Google button width to match the form width.
@@ -80,9 +84,13 @@ function Login() {
     };
     const observer = new ResizeObserver(updateWidth);
     observer.observe(container);
+    window.addEventListener("resize", updateWidth);
     updateWidth();
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateWidth);
+    };
   }, [loginIntegrations.loaded, loginIntegrations.staffGoogleAuthEnabled]);
 
   const resetFlowFields = () => {

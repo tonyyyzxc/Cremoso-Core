@@ -48,6 +48,31 @@ export async function getCalendarConnectUrl(req, res) {
   }
 }
 
+export async function disconnectCalendar(req, res) {
+  if (!(await requireIntegration("googleCalendarEnabled", res, "Google Calendar"))) return;
+  try {
+    const user = await User.findById(req.user._id).select("+googleCalendarRefreshToken");
+    if (!user?.googleCalendarRefreshToken) {
+      return res.json({ connected: false, calendarConnected: false });
+    }
+
+    try {
+      const auth = await createCalendarOAuthClient();
+      await auth.revokeToken(user.googleCalendarRefreshToken);
+    } catch (error) {
+      console.error("Google Calendar token revocation error:", error);
+      return res.status(502).json({ error: "Unable to revoke the Google Calendar connection." });
+    }
+
+    user.googleCalendarRefreshToken = undefined;
+    await user.save();
+    return res.json({ connected: false, calendarConnected: false });
+  } catch (error) {
+    console.error("Google Calendar disconnect error:", error);
+    return res.status(500).json({ error: "Unable to disconnect Google Calendar." });
+  }
+}
+
 export async function handleCalendarCallback(req, res) {
   let state;
   try {
