@@ -79,6 +79,7 @@ Drive, Calendar, and Sheets use separate per-user Google OAuth connections. Inte
 - [Client setup and commands](client/README.md)
 - [Server setup and integrations](server/README.md)
 - [Functional requirements](FUNCTIONAL-REQUIREMENTS.md)
+- [Verified API endpoint reference](API-ENDPOINTS-VERIFIED.md)
 
 ## Deployment
 
