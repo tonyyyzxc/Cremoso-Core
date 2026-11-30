@@ -46,6 +46,8 @@ router.delete(
   requireEditLock("Order", (req) => req.params.id),
   deleteArchivedOrder,
 );
+// CODE TO CAPTURE: Backend order endpoints, including creation, queue, transactions, and payment.
+// ORDER QUEUE
 router.post("/", requireRole("branch", "staff"), createNewOrder);
 router.get(
   "/transactions",
@@ -79,7 +81,12 @@ router.post(
   requireEditLock("Order", (req) => req.params.id),
   voidStaffOrder,
 );
-router.get("/:id", requireRole("admin"), validateObjectId("id", "Invalid order ID."), getOrder);
+router.get(
+  "/:id",
+  requireRole("admin"),
+  validateObjectId("id", "Invalid order ID."),
+  getOrder,
+);
 router.post(
   "/:id/void",
   requireRole("admin"),

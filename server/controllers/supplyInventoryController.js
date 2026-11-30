@@ -140,6 +140,7 @@ export async function deleteSupply(req, res) {
   }
 }
 
+// CODE TO CAPTURE: Backend branch supply inventory quantity updates.
 export async function setBranchSupplyQuantity(req, res) {
   const { branchId, quantity } = req.body;
   const { supplyId } = req.params;

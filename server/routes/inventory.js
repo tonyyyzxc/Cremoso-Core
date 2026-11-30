@@ -7,7 +7,7 @@ const router = express.Router();
 // Inventory routes list stock and update menu-item quantities.
 router.use(requireAuth);
 
-router.get("/", requireRole("admin", "branch"), listInventory);
+router.get("/", requireRole("admin", "branch", "staff"), listInventory);
 router.put(
   "/:menuItemId",
   requireRole("admin"),

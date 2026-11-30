@@ -33,6 +33,7 @@ function menuUrl(branchId, itemId = "") {
   return `${path}?branchId=${encodeURIComponent(branchId)}`;
 }
 
+// CODE TO CAPTURE: Frontend menu catalog, inventory quantities, and supply stock controls.
 export default function MenuPage() {
   const menuLock = useEditLock();
   const secondaryMenuLock = useEditLock();

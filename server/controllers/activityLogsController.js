@@ -63,8 +63,40 @@ export async function listActivityLogs(req, res) {
     return res.status(403).json({ error: "You do not have permission to view activity logs." });
   }
 
+  const { category, status, from, to } = req.query;
+  if (category !== undefined) {
+    if (typeof category !== "string" || !categories.has(category)) {
+      return res.status(400).json({ error: "Choose a valid activity category." });
+    }
+    filter.category = category;
+  }
+  if (status !== undefined) {
+    if (typeof status !== "string" || !statuses.has(status)) {
+      return res.status(400).json({ error: "Choose a valid activity status." });
+    }
+    filter.status = status;
+  }
+  if (from !== undefined && !isDateKey(from)) {
+    return res.status(400).json({ error: "Choose a valid start date." });
+  }
+  if (to !== undefined && !isDateKey(to)) {
+    return res.status(400).json({ error: "Choose a valid end date." });
+  }
+  if (from && to && from > to) {
+    return res.status(400).json({ error: "The start date must not be after the end date." });
+  }
+  if (from || to) {
+    filter.createdAt = {};
+    if (from) filter.createdAt.$gte = manilaDayStart(from);
+    if (to) {
+      filter.createdAt.$lt = new Date(
+        manilaDayStart(to).getTime() + 24 * 60 * 60 * 1000,
+      );
+    }
+  }
+
   if (req.user.role !== "staff") {
-    const { accountId, branchId, category, status, from, to } = req.query;
+    const { accountId, branchId } = req.query;
 
     if (req.user.role === "admin" && branchId !== undefined) {
       if (!isValidObjectId(branchId)) {
@@ -77,36 +109,6 @@ export async function listActivityLogs(req, res) {
         return res.status(400).json({ error: "Choose a valid account." });
       }
       filter.actor = accountId;
-    }
-    if (category !== undefined) {
-      if (typeof category !== "string" || !categories.has(category)) {
-        return res.status(400).json({ error: "Choose a valid activity category." });
-      }
-      filter.category = category;
-    }
-    if (status !== undefined) {
-      if (typeof status !== "string" || !statuses.has(status)) {
-        return res.status(400).json({ error: "Choose a valid activity status." });
-      }
-      filter.status = status;
-    }
-    if (from !== undefined && !isDateKey(from)) {
-      return res.status(400).json({ error: "Choose a valid start date." });
-    }
-    if (to !== undefined && !isDateKey(to)) {
-      return res.status(400).json({ error: "Choose a valid end date." });
-    }
-    if (from && to && from > to) {
-      return res.status(400).json({ error: "The start date must not be after the end date." });
-    }
-    if (from || to) {
-      filter.createdAt = {};
-      if (from) filter.createdAt.$gte = manilaDayStart(from);
-      if (to) {
-        filter.createdAt.$lt = new Date(
-          manilaDayStart(to).getTime() + 24 * 60 * 60 * 1000,
-        );
-      }
     }
   }
 

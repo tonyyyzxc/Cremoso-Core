@@ -1,5 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// CODE TO CAPTURE: Shared frontend helper for sending authenticated requests to the backend API.
 export async function apiRequest(path, options = {}) {
   const token = sessionStorage.getItem("token");
   const headers = new Headers(options.headers || {});

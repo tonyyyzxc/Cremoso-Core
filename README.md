@@ -19,6 +19,8 @@
 
 **Developed by:** Team Kondisyones
 
+**Project status:** Complete
+
 ## Requirements
 
 - Node.js (LTS recommended) and npm

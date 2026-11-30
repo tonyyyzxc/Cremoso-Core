@@ -219,7 +219,9 @@ function Metric({ label, value, icon: Icon, detail }) {
       <div className="min-w-0">
         <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
         <p className="mt-1 truncate text-2xl font-semibold">{value}</p>
-        {detail && <p className="mt-1 line-clamp-2 text-xs text-gray-500">{detail}</p>}
+        {detail && (
+          <p className="mt-1 line-clamp-2 text-xs text-gray-500">{detail}</p>
+        )}
       </div>
     </motion.article>
   );
@@ -507,6 +509,8 @@ function TrendChart({
   );
 }
 
+// CODE TO CAPTURE: Frontend sales entry and report display; skip the Sheets export handlers.
+//transaction and sales reports
 export default function ReportsPage() {
   const toast = useToast();
   const user = useMemo(() => {
@@ -1017,7 +1021,9 @@ export default function ReportsPage() {
 
     setDisconnectingSheets(true);
     try {
-      const status = await apiRequest("/api/sheets/disconnect", { method: "POST" });
+      const status = await apiRequest("/api/sheets/disconnect", {
+        method: "POST",
+      });
       setSheetsStatus((current) => ({ ...current, ...status }));
       toast.success("Google Sheets disconnected.");
     } catch (err) {

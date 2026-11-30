@@ -87,6 +87,7 @@ function buildOrderFilter(req, range) {
   return filter;
 }
 
+// CODE TO CAPTURE: Backend manual sale recording, price snapshots, and stock deductions.
 export async function createStaffSale(req, res) {
   const branchId = req.user.branchId;
   if (!branchId || !mongoose.Types.ObjectId.isValid(branchId.toString())) {

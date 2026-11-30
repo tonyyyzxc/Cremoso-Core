@@ -31,6 +31,7 @@ export async function listInventory(req, res) {
   }
 }
 
+// CODE TO CAPTURE: Backend menu-item inventory quantity updates and version checks.
 export async function setInventoryQuantity(req, res) {
   const branchId = typeof req.body.branchId === "string" ? req.body.branchId : "";
   const menuItemId = req.params.menuItemId;

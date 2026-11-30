@@ -163,6 +163,8 @@ function QuantityControl({ quantity, onChange, label, maxQuantity = 99 }) {
   );
 }
 
+// CODE TO CAPTURE: Frontend order form, stock checks, and order submission.
+//ORDERS
 export default function NewOrderPage() {
   const [menuItems, setMenuItems] = useState([]);
   const [stockByItemId, setStockByItemId] = useState({});
@@ -233,7 +235,9 @@ export default function NewOrderPage() {
     Promise.resolve()
       .then(() => {
         try {
-          const role = JSON.parse(sessionStorage.getItem("user") || "null")?.role;
+          const role = JSON.parse(
+            sessionStorage.getItem("user") || "null",
+          )?.role;
           return role === "branch" ? apiRequest("/api/staff/branch") : null;
         } catch {
           return null;
